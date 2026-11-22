@@ -132,11 +132,11 @@ public class AbstractHumanCompanionEntity extends TamableAnimal {
         this.goalSelector.addGoal(0, new FloatGoal(this));
         this.goalSelector.addGoal(0, new EatGoal(this));
         this.goalSelector.addGoal(1, new SitWhenOrderedToGoal(this));
-        this.goalSelector.addGoal(1, new CustomFollowOwnerGoal(this, 1.3D, 24.0F, 24.0F, false));
+        this.goalSelector.addGoal(1, new CustomFollowOwnerGoal(this, 1.3D, 32.0F, 24.0F, false));
         this.goalSelector.addGoal(2, new AvoidCreeperGoal(this, Creeper.class, 10.0F, 1.5D, 1.5D));
-        this.goalSelector.addGoal(3, new MoveBackToGuardGoal(this));
-        this.goalSelector.addGoal(3, new CustomFollowOwnerGoal(this, 1.3D, 6.0F, 2.5F, false));
-        this.goalSelector.addGoal(4, new PickupItemGoal(this, 1.0));
+        this.goalSelector.addGoal(3, new PickupItemGoal(this, 1.3D));
+        this.goalSelector.addGoal(4, new MoveBackToGuardGoal(this));
+        this.goalSelector.addGoal(4, new CustomFollowOwnerGoal(this, 1.3D, 6.0F, 2.5F, false));
         this.goalSelector.addGoal(5, new CustomWaterAvoidingRandomStrollGoal(this, 1.0D));
         this.goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 6.0F));
         this.goalSelector.addGoal(7, new RandomLookAroundGoal(this));
