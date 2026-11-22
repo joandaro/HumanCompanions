@@ -35,6 +35,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.pathfinder.Path;
@@ -134,7 +135,7 @@ public class AbstractHumanCompanionEntity extends TamableAnimal {
         this.goalSelector.addGoal(1, new CustomFollowOwnerGoal(this, 1.3D, 24.0F, 24.0F, false));
         this.goalSelector.addGoal(2, new AvoidCreeperGoal(this, Creeper.class, 10.0F, 1.5D, 1.5D));
         this.goalSelector.addGoal(3, new MoveBackToGuardGoal(this));
-        this.goalSelector.addGoal(3, new CustomFollowOwnerGoal(this, 1.3D, 8.0F, 2.5F, false));
+        this.goalSelector.addGoal(3, new CustomFollowOwnerGoal(this, 1.3D, 6.0F, 2.5F, false));
         this.goalSelector.addGoal(4, new PickupItemGoal(this, 1.0));
         this.goalSelector.addGoal(5, new CustomWaterAvoidingRandomStrollGoal(this, 1.0D));
         this.goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 6.0F));
@@ -603,6 +604,7 @@ public class AbstractHumanCompanionEntity extends TamableAnimal {
     }
 
     public void giveExperiencePoints(int pXpPoints) {
+        pXpPoints = this.repairWithExperience(pXpPoints);
         this.experienceProgress += (float)pXpPoints / (float)this.getXpNeededForNextLevel();
         this.totalExperience = Mth.clamp(this.totalExperience + pXpPoints, 0, Integer.MAX_VALUE);
 
@@ -624,6 +626,36 @@ public class AbstractHumanCompanionEntity extends TamableAnimal {
             this.experienceProgress /= (float)this.getXpNeededForNextLevel();
         }
 
+    }
+
+    private int repairWithExperience(int xp) {
+        if (xp <= 0 || this.level().isClientSide) return xp;
+
+        while (xp > 0) {
+            int availableXp = xp;
+            var entry = EnchantmentHelper.getRandomItemWith(
+                    Enchantments.MENDING, this, stack -> {
+                        float ratio = stack.getXpRepairRatio();
+                        return stack.isDamaged()
+                                && Float.isFinite(ratio)
+                                && ratio > 0
+                                && (double) availableXp * ratio >= 1;
+                    });
+
+            if (entry == null) break;
+
+            ItemStack stack = entry.getValue();
+            float ratio = stack.getXpRepairRatio();
+            int repaired = Math.min(stack.getDamageValue(), (int) ((double) xp * ratio));
+
+            if (repaired <= 0) break;
+
+            stack.setDamageValue(stack.getDamageValue() - repaired);
+            xp -= Math.min(xp, (int) (repaired / (double) ratio));
+            this.inventory.setChanged();
+        }
+
+        return xp;
     }
 
     public void giveExperienceLevels(int pLevels) {

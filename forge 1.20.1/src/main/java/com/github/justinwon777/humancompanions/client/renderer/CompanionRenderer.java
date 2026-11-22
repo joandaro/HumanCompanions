@@ -16,6 +16,7 @@ import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.UseAnim;
+import net.minecraftforge.fml.ModList;
 
 
 public class CompanionRenderer extends HumanoidMobRenderer<AbstractHumanCompanionEntity, PlayerModel<AbstractHumanCompanionEntity>> {
@@ -27,6 +28,9 @@ public class CompanionRenderer extends HumanoidMobRenderer<AbstractHumanCompanio
                 new HumanoidModel(context.bakeLayer(ModelLayers.PLAYER_OUTER_ARMOR)),
                 context.getModelManager()
         ));
+        if (ModList.get().isLoaded("curios") && !ModList.get().isLoaded("epicfight")) {
+            CompanionCuriosClient.addRenderLayer(this);
+        }
     }
 
     public void render(AbstractHumanCompanionEntity companion, float companionYaw, float pPartialTicks, PoseStack pMatrixStack,

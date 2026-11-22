@@ -36,43 +36,43 @@ public final class CuriosIntegration {
         }
     }
 
-    // Runs before Curios' NORMAL-priority ticking handler.
-    @SubscribeEvent(priority = EventPriority.HIGHEST)
-    public static void recheckEquipment(LivingEvent.LivingTickEvent event) {
-        if (!(event.getEntity()
-                instanceof AbstractHumanCompanionEntity companion)) {
-            return;
-        }
-
-        CuriosApi.getCuriosInventory(companion).ifPresent(inventory ->
-                inventory.getCurios().values().forEach(handler -> {
-                    returnUnapproved(companion, handler.getStacks());
-                    returnUnapproved(companion, handler.getCosmeticStacks());
-                }));
-    }
-
-    private static void returnUnapproved(
-            AbstractHumanCompanionEntity companion,
-            IDynamicStackHandler stacks) {
-        for (int i = 0; i < stacks.getSlots(); i++) {
-            ItemStack stack = stacks.getStackInSlot(i);
-
-            if (!stack.isEmpty() && !CompanionCurios.isApproved(stack)) {
-                stacks.setStackInSlot(i, ItemStack.EMPTY);
-
-                if (!companion.level().isClientSide()) {
-                    ItemStack remaining = companion.inventory.addItem(stack);
-
-                    if (!remaining.isEmpty()) {
-                        companion.spawnAtLocation(remaining);
-                    }
-                }
-
-                // Leave previousStacks intact so Curios removes old modifiers
-                // and performs normal cleanup for formerly approved equipment.
-            }
-        }
-    }
+//    // Runs before Curios' NORMAL-priority ticking handler.
+//    @SubscribeEvent(priority = EventPriority.HIGHEST)
+//    public static void recheckEquipment(LivingEvent.LivingTickEvent event) {
+//        if (!(event.getEntity()
+//                instanceof AbstractHumanCompanionEntity companion)) {
+//            return;
+//        }
+//
+//        CuriosApi.getCuriosInventory(companion).ifPresent(inventory ->
+//                inventory.getCurios().values().forEach(handler -> {
+//                    returnUnapproved(companion, handler.getStacks());
+//                    returnUnapproved(companion, handler.getCosmeticStacks());
+//                }));
+//    }
+//
+//    private static void returnUnapproved(
+//            AbstractHumanCompanionEntity companion,
+//            IDynamicStackHandler stacks) {
+//        for (int i = 0; i < stacks.getSlots(); i++) {
+//            ItemStack stack = stacks.getStackInSlot(i);
+//
+//            if (!stack.isEmpty() && !CompanionCurios.isApproved(stack)) {
+//                stacks.setStackInSlot(i, ItemStack.EMPTY);
+//
+//                if (!companion.level().isClientSide()) {
+//                    ItemStack remaining = companion.inventory.addItem(stack);
+//
+//                    if (!remaining.isEmpty()) {
+//                        companion.spawnAtLocation(remaining);
+//                    }
+//                }
+//
+//                // Leave previousStacks intact so Curios removes old modifiers
+//                // and performs normal cleanup for formerly approved equipment.
+//            }
+//        }
+//    }
 
     public static List<CompanionCurioSlotData> getSlots(
             AbstractHumanCompanionEntity companion) {

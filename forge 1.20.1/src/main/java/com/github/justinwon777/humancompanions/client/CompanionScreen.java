@@ -58,6 +58,10 @@ public class CompanionScreen extends AbstractContainerScreen<CompanionContainer>
             "/releasebutton.png");
     private final int containerRows;
     private final AbstractHumanCompanionEntity companion;
+    private final int initialAlertState;
+    private final int initialHuntingState;
+    private final int initialPatrolState;
+    private final int initialStationeryState;
     private CompanionButton alertButton;
     private CompanionButton huntingButton;
     private CompanionButton patrolButton;
@@ -81,6 +85,11 @@ public class CompanionScreen extends AbstractContainerScreen<CompanionContainer>
                            AbstractHumanCompanionEntity companion) {
         super(container, pPlayerInventory, companion.getName());
         this.companion = companion;
+        // Capture once for this screen; resizing must not reset the comparison baseline.
+        this.initialAlertState = getButtonState("alert");
+        this.initialHuntingState = getButtonState("hunting");
+        this.initialPatrolState = getButtonState("patrolling");
+        this.initialStationeryState = getButtonState("stationery");
         this.containerRows = container.getRowCount();
         this.imageHeight = 114 + this.containerRows * 18;
         this.inventoryLabelY = this.imageHeight - 94;
@@ -89,6 +98,16 @@ public class CompanionScreen extends AbstractContainerScreen<CompanionContainer>
         sidebarx = 174;
         rowHeight = 15;
         colwidth = 19;
+    }
+
+    private int getButtonState(String name) {
+        return switch (name) {
+            case "alert" -> companion.isAlert() ? 0 : 1;
+            case "hunting" -> companion.isHunting() ? 0 : 1;
+            case "patrolling" -> companion.isFollowing() ? 0 : companion.isPatrolling() ? 1 : 2;
+            case "stationery" -> companion.isStationery() ? 0 : 1;
+            default -> -1;
+        };
     }
 
     @Override
@@ -415,7 +434,7 @@ public class CompanionScreen extends AbstractContainerScreen<CompanionContainer>
             int v = 25;
             if (!active) {
                 v += 12;
-            } else if (isHoveredOrFocused()) {
+            } else if (isHovered()) {
                 u += 22;
             }
             RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
@@ -429,47 +448,46 @@ public class CompanionScreen extends AbstractContainerScreen<CompanionContainer>
 
     class CompanionButton extends ImageButton {
 
-        private String name;
+        private final String name;
+        private final ResourceLocation texture;
+        private final int textureY;
+        private final int highlightOffset;
 
-        public CompanionButton(String name, int p_94269_, int p_94270_, int p_94271_, int p_94272_, int p_94273_,
-                               int p_94274_,
-                               int p_94275_, ResourceLocation p_94276_,
-                               Button.OnPress p_94277_) {
-            super(p_94269_, p_94270_, p_94271_, p_94272_, p_94273_, p_94274_, p_94275_, p_94276_, p_94277_);
+        public CompanionButton(String name, int x, int y, int width, int height, int textureX,
+                               int textureY, int highlightOffset, ResourceLocation texture,
+                               Button.OnPress onPress) {
+            super(x, y, width, height, textureX, textureY, highlightOffset, texture, onPress);
             this.name = name;
+            this.texture = texture;
+            this.textureY = textureY;
+            this.highlightOffset = highlightOffset;
+        }
+
+        private boolean hasChangedSinceOpened(int state) {
+            return switch (name) {
+                case "alert" -> state != initialAlertState;
+                case "hunting" -> state != initialHuntingState;
+                case "patrolling" -> state != initialPatrolState;
+                case "stationery" -> state != initialStationeryState;
+                default -> false;
+            };
         }
 
         @Override
         public void renderWidget(GuiGraphics pGuiGraphics, int pMouseX, int pMouseY, float pPartialTick) {
-            if (this.name.equals("alert")) {
-                if (CompanionScreen.this.companion.isAlert()) {
-                    this.xTexStart = 0;
-                } else {
-                    this.xTexStart = 17;
-                }
-            } else if (this.name.equals("hunting")) {
-                if (CompanionScreen.this.companion.isHunting()) {
-                    this.xTexStart = 0;
-                } else {
-                    this.xTexStart = 17;
-                }
-            } else if (this.name.equals("patrolling")) {
-                if (CompanionScreen.this.companion.isFollowing()) {
-                    this.xTexStart = 0;
-                } else if (CompanionScreen.this.companion.isPatrolling()){
-                    this.xTexStart = 17;
-                } else {
-                    this.xTexStart = 34;
-                }
-            } else if (this.name.equals("stationery")) {
-                if (CompanionScreen.this.companion.isStationery()) {
-                    this.xTexStart = 0;
-                } else {
-                    this.xTexStart = 17;
-                }
+            int state = getButtonState(name);
+            if (state >= 0) {
+                this.xTexStart = state * 17;
             }
+            int y = textureY;
+            if (isHovered() || hasChangedSinceOpened(state)) {
+                y += highlightOffset;
+            }
+            // Draw directly so keyboard focus does not select the highlighted texture row.
+            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+            RenderSystem.enableDepthTest();
             RenderSystem.enableBlend();
-            super.renderWidget(pGuiGraphics, pMouseX, pMouseY, pPartialTick);
+            pGuiGraphics.blit(texture, getX(), getY(), xTexStart, y, width, height);
             RenderSystem.disableBlend();
         }
     }

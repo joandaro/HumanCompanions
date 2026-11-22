@@ -85,17 +85,24 @@ public class Arbalist extends AbstractHumanCompanionEntity implements CrossbowAt
         if (Config.SPAWN_WEAPON.get()) {
             this.inventory.setItem(4, Items.CROSSBOW.getDefaultInstance());
             checkCrossbow();
+            this.inventory.setItem(5, new ItemStack(Items.ARROW, 32 + this.getRandom().nextInt(33)));
+            this.inventory.setItem(6, new ItemStack(Items.ARROW, 32 + this.getRandom().nextInt(33)));
         }
         return super.finalizeSpawn(worldIn, difficultyIn, reason, spawnDataIn, dataTag);
     }
 
-    public ItemStack getProjectile(ItemStack p_33038_) {
-        if (p_33038_.getItem() instanceof ProjectileWeaponItem) {
-            Predicate<ItemStack> predicate = ((ProjectileWeaponItem)p_33038_.getItem()).getSupportedHeldProjectiles();
-            ItemStack itemstack = ProjectileWeaponItem.getHeldProjectile(this, predicate);
-            return itemstack.isEmpty() ? new ItemStack(Items.ARROW) : itemstack;
-        } else {
+    @Override
+    public ItemStack getProjectile(ItemStack weapon) {
+        if (!(weapon.getItem() instanceof ProjectileWeaponItem projectileWeapon)) {
             return ItemStack.EMPTY;
         }
+
+        for (int i = 0; i < this.inventory.getContainerSize(); i++) {
+            ItemStack stack = this.inventory.getItem(i);
+            if (!stack.isEmpty() && projectileWeapon.getAllSupportedProjectiles().test(stack)) {
+                return stack;
+            }
+        }
+        return new ItemStack(Items.ARROW);
     }
 }

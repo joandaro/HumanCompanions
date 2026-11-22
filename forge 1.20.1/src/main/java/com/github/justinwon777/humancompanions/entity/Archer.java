@@ -14,10 +14,13 @@ import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 
 import javax.annotation.Nullable;
+import net.minecraft.world.item.ProjectileWeaponItem;
 
 public class Archer extends AbstractHumanCompanionEntity implements RangedAttackMob {
 
@@ -58,7 +61,16 @@ public class Archer extends AbstractHumanCompanionEntity implements RangedAttack
         double d3 = Math.sqrt(d0 * d0 + d2 * d2);
         abstractarrow.shoot(d0, d1 + d3 * (double)0.20F, d2, 1.6F, (float)(this.level().getDifficulty().getId() * 3));
         this.playSound(SoundEvents.ARROW_SHOOT, 1.0F, 1.0F / (this.getRandom().nextFloat() * 0.4F + 0.8F));
-        this.level().addFreshEntity(abstractarrow);
+        if (!this.level().isClientSide && this.level().addFreshEntity(abstractarrow)) {
+            boolean infinite = itemstack.is(Items.ARROW)
+                    && EnchantmentHelper.getItemEnchantmentLevel(
+                    Enchantments.INFINITY_ARROWS, this.getMainHandItem()) > 0;
+
+            if (!infinite) {
+                itemstack.shrink(1);
+                this.inventory.setChanged();
+            }
+        }
         if (!this.level().isClientSide) {
             this.getMainHandItem().hurtAndBreak(1, this, (p_43296_) -> {
                 p_43296_.broadcastBreakEvent(EquipmentSlot.MAINHAND);
@@ -89,7 +101,29 @@ public class Archer extends AbstractHumanCompanionEntity implements RangedAttack
         if (Config.SPAWN_WEAPON.get()) {
             this.inventory.setItem(4, Items.BOW.getDefaultInstance());
             checkBow();
+            this.inventory.setItem(5, new ItemStack(Items.ARROW, 32 + this.getRandom().nextInt(33)));
+            this.inventory.setItem(6, new ItemStack(Items.ARROW, 32 + this.getRandom().nextInt(33)));
         }
+
         return super.finalizeSpawn(worldIn, difficultyIn, reason, spawnDataIn, dataTag);
     }
+
+    @Override
+    public ItemStack getProjectile(ItemStack weapon) {
+        if (!(weapon.getItem() instanceof ProjectileWeaponItem projectileWeapon)) {
+            return ItemStack.EMPTY;
+        }
+
+        var supported = projectileWeapon.getAllSupportedProjectiles();
+
+        for (int i = 0; i < this.inventory.getContainerSize(); i++) {
+            ItemStack stack = this.inventory.getItem(i);
+            if (!stack.isEmpty() && supported.test(stack)) {
+                return stack;
+            }
+        }
+
+        return new ItemStack(Items.ARROW);
+    }
+
 }

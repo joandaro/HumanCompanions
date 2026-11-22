@@ -33,7 +33,7 @@ public class ArcherRangedBowAttackGoal<T extends AbstractHumanCompanionEntity & 
         if (mob.isEating()) {
             return false;
         } else {
-            return this.mob.getTarget() != null && this.isHoldingBow();
+            return this.isValidTarget() && this.isHoldingBow();
         }
     }
 
@@ -42,7 +42,12 @@ public class ArcherRangedBowAttackGoal<T extends AbstractHumanCompanionEntity & 
     }
 
     public boolean canContinueToUse() {
-        return (this.canUse() || !this.mob.getNavigation().isDone()) && this.isHoldingBow();
+        return this.isValidTarget() && this.isHoldingBow();
+    }
+
+    private boolean isValidTarget() {
+        LivingEntity target = this.mob.getTarget();
+        return target != null && target.isAlive();
     }
 
     public void start() {

@@ -85,9 +85,7 @@ public class CompanionContainer extends AbstractContainerMenu {
         }
         return companion.isAlive() && !companion.isRemoved()
                 && companion.level() == player.level() && companion.isOwnedBy(player)
-                && companion.distanceToSqr(player) <= 64.0D
-                && (player.level().isClientSide()
-                || curioSlots.equals(CompanionCurios.getSlots(companion)));
+                && companion.distanceToSqr(player) <= 64.0D;
     }
 
     @Override
