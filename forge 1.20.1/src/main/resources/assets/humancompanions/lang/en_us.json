@@ -10,5 +10,21 @@
   "item.humancompanions.knight_spawn_egg": "Knight Spawn Egg",
   "gui.humancompanions.curios": "Accessories",
   "gui.humancompanions.curios.approved_only": "Only a selected set of accessories are allowed",
-  "gui.humancompanions.curios.not_approved": "Accessory not approved for companions"
+  "gui.humancompanions.curios.not_approved": "Accessory not approved for companions",
+  "commands.humancompanions.recover.server_stopping": "Cannot recover pets while the server is shutting down.",
+  "commands.humancompanions.recover.permission": "Recovering pets requires permission level 2.",
+  "commands.humancompanions.recover.already_recovering": "This pet is already being recovered.",
+  "commands.humancompanions.recover.not_pet": "The existing entity with this UUID is not an eligible pet. It has not been replaced or duplicated.",
+  "commands.humancompanions.recover.archive_unavailable": "The pet archive could not be read. Recovery is unavailable; the original file has been preserved. Check the server log.",
+  "commands.humancompanions.recover.no_archive": "No saved record exists for this pet. Existing pets must be loaded and saved at least once after installing this feature.",
+  "commands.humancompanions.recover.failed": "Pet recovery failed. The previous archive record has been preserved. Check the server log.",
+  "commands.humancompanions.recover.teleport_rejected": "The pet's teleport was rejected. The original entity has been kept; no duplicate was created.",
+  "commands.humancompanions.recover.teleport_missing": "The pet could not be found after teleporting. No duplicate was created. Check the server log.",
+  "commands.humancompanions.recover.teleported": "Recalled pet %s, cleared temporary states, and restored full health.",
+  "commands.humancompanions.recover.invalid_archive_entity": "The saved record could not be loaded as the expected pet. Check that its mod is still installed.",
+  "commands.humancompanions.recover.spawn_rejected": "The server rejected the restored pet. The previous record and entity generation remain valid.",
+  "commands.humancompanions.recover.spawn_missing": "The restored pet did not remain in the destination world. The previous record and entity generation remain valid.",
+  "commands.humancompanions.recover.regenerated": "Restored pet %s from its latest saved record, cleared temporary states, and restored full health.",
+  "commands.humancompanions.recover.post_recovery_failed": "The pet was restored, but a later recovery step failed. The restored pet has been kept. Check the server log.",
+  "commands.humancompanions.recover.regeneration_failed": "Pet restoration or archive saving failed. The previous record and entity generation remain valid. Check the server log."
 }
